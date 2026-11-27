@@ -21,8 +21,8 @@ import app.larptok.extension.OwnUser;
  */
 @SuppressWarnings("unused")
 public final class FakeVerifiedBadge {
-    /** raw/icon_bitmap_blue_v_badge on TikTok 47.4.3, used if the name lookup fails. */
-    private static final int BLUE_BADGE_FALLBACK = 0x7f01026c;
+    /** raw/icon_color_verified_badge on TikTok 47.4.3, used if the name lookup fails. */
+    private static final int BLUE_BADGE_FALLBACK = 0x7f010625;
     private static final String PROFILE_COMMON_INFO = "com.ss.android.ugc.profile.platform.base.data.ProfileCommonInfo";
 
     /** Per header class: its no-argument getter returning ProfileCommonInfo (or MISSING). */
@@ -99,7 +99,7 @@ public final class FakeVerifiedBadge {
         if (blueBadge == 0) {
             Context context = LarptokApp.context();
             int id = context == null ? 0 : context.getResources()
-                    .getIdentifier("icon_bitmap_blue_v_badge", "raw", context.getPackageName());
+                    .getIdentifier("icon_color_verified_badge", "raw", context.getPackageName());
             blueBadge = id != 0 ? id : BLUE_BADGE_FALLBACK;
         }
         return blueBadge;
