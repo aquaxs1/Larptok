@@ -2,6 +2,7 @@ package app.larptok.extension.badge;
 
 import android.content.Context;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -9,9 +10,11 @@ import app.larptok.extension.LarptokApp;
 import app.larptok.extension.LarptokLog;
 import app.larptok.extension.LarptokSettings;
 import app.larptok.extension.OwnUser;
+import app.larptok.extension.Reflect;
 
 /**
- * Shows TikTok's own blue verified badge next to your nickname on your own profile, on this phone
+ * Shows TikTok's own verified badge next to the nickname on a larp-verified profile (your own, or
+ * one added from its share sheet), on this phone
  * only. Called where the profile header and its title bar decide which badge to draw: the native
  * badge resource (or null) passes through {@link #badgeResource}. Nothing in TikTok's account or
  * user model is touched, so nothing TikTok logs or sends sees the badge.
@@ -43,7 +46,7 @@ public final class FakeVerifiedBadge {
     public static void viewing(Object header) {
         viewedUid = null;
         try {
-            if (header == null || !enabled()) return;
+            if (header == null) return;
             Method getter = infoGetter(header.getClass());
             if (getter == null) return;
             Object info = getter.invoke(header);
@@ -66,11 +69,84 @@ public final class FakeVerifiedBadge {
         viewedUid = null;
         if (nativeBadge != null) return nativeBadge;
         try {
-            if (viewed == null || !enabled()) return null;
-            if (!viewed.equals(OwnUser.id())) return null;
-            return blueBadge();
+            return VerifiedAccounts.isLarpVerified(viewed) ? blueBadge() : null;
         } catch (Throwable t) {
             LarptokLog.e("Could not choose the profile badge", t);
+            return null;
+        }
+    }
+
+    private static final String USERNAME_DATA = "com.ss.android.ugc.profile.business.ur.platform.UserNameData";
+    /** The @username data whose customVerify is lent "Verified account" while it is drawn. */
+    private static Object lentTo;
+
+    /**
+     * AccountUserNameProtocol starts drawing another account's @username. TikTok reads the
+     * badge straight from its UserNameData.customVerify field, so for a larp-verified account
+     * that field reads "Verified account" until {@link #endUsername}, which puts it back.
+     * Only this screen's display data is touched, and only while it is drawn.
+     */
+    public static void beginUsername(Object header) {
+        endUsername();
+        try {
+            String uid = uidOf(header);
+            if (uid == null || uid.equals(OwnUser.id()) || !VerifiedAccounts.isLarpVerified(uid)) return;
+            Object data = usernameData(header);
+            if (data == null) return;
+            Field verify = Reflect.field(data.getClass(), "customVerify");
+            Field business = Reflect.field(data.getClass(), "enterpriseVerifyReason");
+            if (verify == null) return;
+            Object current = verify.get(data);
+            Object reason = business != null ? business.get(data) : null;
+            if (!isEmpty(current) || !isEmpty(reason)) return; // Really verified: leave it.
+            verify.set(data, "Verified account");
+            lentTo = data;
+        } catch (Throwable t) {
+            LarptokLog.e("Could not mark the @username verified", t);
+        }
+    }
+
+    public static void endUsername() {
+        Object data = lentTo;
+        lentTo = null;
+        if (data == null) return;
+        try {
+            Field verify = Reflect.field(data.getClass(), "customVerify");
+            if (verify != null) verify.set(data, null);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static boolean isEmpty(Object value) {
+        return value == null || (value instanceof String && ((String) value).isEmpty());
+    }
+
+    /** The protocol's UserNameData, held in one of its (generic, so BizBaseData-typed) fields. */
+    private static Object usernameData(Object header) throws Exception {
+        for (Class<?> at = header.getClass(); at != null && at != Object.class; at = at.getSuperclass()) {
+            for (Field field : at.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+                if (field.getType().isPrimitive()) continue;
+                field.setAccessible(true);
+                Object value = field.get(header);
+                if (value != null && USERNAME_DATA.equals(value.getClass().getName())) return value;
+            }
+        }
+        return null;
+    }
+
+    private static String uidOf(Object header) {
+        try {
+            if (header == null) return null;
+            Method getter = infoGetter(header.getClass());
+            if (getter == null) return null;
+            Object info = getter.invoke(header);
+            if (info == null) return null;
+            Object profile = info.getClass().getMethod("getUserProfileInfo").invoke(info);
+            if (profile == null) return null;
+            Object uid = profile.getClass().getMethod("getUid").invoke(profile);
+            return uid instanceof String ? (String) uid : null;
+        } catch (Throwable t) {
             return null;
         }
     }

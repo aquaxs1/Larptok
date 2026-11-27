@@ -24,6 +24,7 @@ public final class LarptokHubActivity extends Activity {
     public static final String PAGE_LOGS = "logs";
     public static final String PAGE_INFO = "info";
     public static final String PAGE_VIDEO_LARP = "video_larp";
+    public static final String PAGE_VERIFIED = "verified";
     public static final String PAGE_VIDEO_LARP_EDIT = "video_larp_edit";
     private HubPage page;
 
@@ -72,6 +73,7 @@ public final class LarptokHubActivity extends Activity {
         if (PAGE_LOGS.equals(name)) return new LogsPage(this, ui);
         if (PAGE_INFO.equals(name)) return new InfoPage(this, ui);
         if (PAGE_VIDEO_LARP.equals(name)) return new VideoLarpPage(this, ui);
+        if (PAGE_VERIFIED.equals(name)) return new VerifiedPage(this, ui);
         if (PAGE_VIDEO_LARP_EDIT.equals(name)) return new VideoLarpEditPage(this, ui);
         return new MainPage(this, ui);
     }

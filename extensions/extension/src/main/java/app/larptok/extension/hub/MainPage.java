@@ -4,8 +4,6 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
-import app.larptok.extension.LarptokSettings;
-import app.larptok.extension.badge.FakeVerifiedBadge;
 
 /** The Hub's start page: Logs, Info, then the (still empty) mod list. */
 final class MainPage extends HubPage {
@@ -39,11 +37,11 @@ final class MainPage extends HubPage {
         }));
 
         list.addView(ui.sectionHeader("Mods"));
-        list.addView(ui.switchRow("Verified-Haken", "Blaues Badge auf deinem eigenen Profil. Wirkt nach einem Neustart von TikTok.",
-                FakeVerifiedBadge.enabled(), new android.widget.CompoundButton.OnCheckedChangeListener() {
+        list.addView(ui.row(VerifiedPage.TITLE, "Verified-Haken für dich und andere Accounts, überall",
+                new View.OnClickListener() {
                     @Override
-                    public void onCheckedChanged(android.widget.CompoundButton button, boolean on) {
-                        LarptokSettings.set(LarptokSettings.FAKE_VERIFIED, on);
+                    public void onClick(View view) {
+                        LarptokHub.openPage(activity, LarptokHubActivity.PAGE_VERIFIED);
                     }
                 }));
         list.addView(ui.row(VideoLarpPage.TITLE, "Likes, Kommentare, Speicherungen, Shares und Caption",

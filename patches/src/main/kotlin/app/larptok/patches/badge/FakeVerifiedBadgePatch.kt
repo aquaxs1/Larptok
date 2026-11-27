@@ -47,5 +47,7 @@ val fakeVerifiedBadgePatch = bytecodePatch(
         if (hooked == 0) {
             throw PatchException("Fake verified badge: no badge lookup found in the profile nickname classes.")
         }
+        hookUserVerify()
+        hookUsernameBadge()
     }
 }
