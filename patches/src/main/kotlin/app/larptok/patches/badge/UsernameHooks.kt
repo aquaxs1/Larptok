@@ -22,9 +22,10 @@ private fun Method.drawsUsername() = implementation?.instructions?.any { instruc
 } == true
 
 /**
- * The @username render tells FakeVerifiedBadge whose profile it draws for as long as it runs.
- * TikTok reads that profile's UserNameData.customVerify field directly (the getter is inlined),
- * so FakeVerifiedBadge lends it "Verified account" for a larp-verified account until the end.
+ * The @username render tells FakeVerifiedBadge which profile it draws, and when it is done, so a
+ * larp-verified account's @username line gets the badge right after TikTok has drawn it.
+ * (A real badge there is a separate profile component, user_account_verify, that only the
+ * server adds; the render layer is the place to add ours.)
  */
 internal fun BytecodePatchContext.hookUsernameBadge() {
     val protocol = mutableClassDefBy(USERNAME_PROTOCOL)

@@ -1,6 +1,9 @@
 package app.larptok.extension.badge;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
+import android.view.View;
+import android.widget.TextView;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -77,44 +80,60 @@ public final class FakeVerifiedBadge {
     }
 
     private static final String USERNAME_DATA = "com.ss.android.ugc.profile.business.ur.platform.UserNameData";
-    /** The @username data whose customVerify is lent "Verified account" while it is drawn. */
-    private static Object lentTo;
+    /** The @username protocol being drawn, between {@link #beginUsername} and {@link #endUsername}. */
+    private static Object usernameHeader;
+
+    /** AccountUserNameProtocol starts drawing a profile's @username line. */
+    public static void beginUsername(Object header) {
+        usernameHeader = header;
+    }
 
     /**
-     * AccountUserNameProtocol starts drawing another account's @username. TikTok reads the
-     * badge straight from its UserNameData.customVerify field, so for a larp-verified account
-     * that field reads "Verified account" until {@link #endUsername}, which puts it back.
-     * Only this screen's display data is touched, and only while it is drawn.
+     * It has drawn it. Another account that is larp-verified, and not really verified, gets the
+     * badge at the end of its @username line, where TikTok puts a real one (that badge is a
+     * profile component only the server adds). Recycled views lose a badge they no longer need.
      */
-    public static void beginUsername(Object header) {
-        endUsername();
+    public static void endUsername() {
+        Object header = usernameHeader;
+        usernameHeader = null;
+        if (header == null) return;
         try {
+            TextView line = usernameView(header);
+            if (line == null) return;
             String uid = uidOf(header);
-            if (uid == null || uid.equals(OwnUser.id()) || !VerifiedAccounts.isLarpVerified(uid)) return;
             Object data = usernameData(header);
-            if (data == null) return;
-            Field verify = Reflect.field(data.getClass(), "customVerify");
-            Field business = Reflect.field(data.getClass(), "enterpriseVerifyReason");
-            if (verify == null) return;
-            Object current = verify.get(data);
-            Object reason = business != null ? business.get(data) : null;
-            if (!isEmpty(current) || !isEmpty(reason)) return; // Really verified: leave it.
-            verify.set(data, "Verified account");
-            lentTo = data;
+            boolean really = data != null && (!isEmpty(Reflect.get(data, "customVerify"))
+                    || !isEmpty(Reflect.get(data, "enterpriseVerifyReason")));
+            boolean show = uid != null && !uid.equals(OwnUser.id()) && !really
+                    && VerifiedAccounts.isLarpVerified(uid);
+            Drawable[] current = line.getCompoundDrawablesRelative();
+            boolean shown = current[2] instanceof VerifiedBadgeDrawable;
+            if (show == shown) return;
+            if (show) {
+                float density = line.getResources().getDisplayMetrics().density;
+                int size = Math.round(Math.min(line.getTextSize() * 0.95f, 15 * density));
+                line.setCompoundDrawablePadding(Math.round(4 * density));
+                line.setCompoundDrawablesRelative(current[0], current[1], new VerifiedBadgeDrawable(size), current[3]);
+            } else {
+                line.setCompoundDrawablesRelative(current[0], current[1], null, current[3]);
+            }
         } catch (Throwable t) {
-            LarptokLog.e("Could not mark the @username verified", t);
+            LarptokLog.e("Could not badge the @username", t);
         }
     }
 
-    public static void endUsername() {
-        Object data = lentTo;
-        lentTo = null;
-        if (data == null) return;
-        try {
-            Field verify = Reflect.field(data.getClass(), "customVerify");
-            if (verify != null) verify.set(data, null);
-        } catch (Throwable ignored) {
+    /** The protocol's @username TextView, held in one of its View-typed fields. */
+    private static TextView usernameView(Object header) throws Exception {
+        for (Class<?> at = header.getClass(); at != null && at != Object.class; at = at.getSuperclass()) {
+            for (Field field : at.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+                if (!View.class.isAssignableFrom(field.getType())) continue;
+                field.setAccessible(true);
+                Object value = field.get(header);
+                if (value instanceof TextView) return (TextView) value;
+            }
         }
+        return null;
     }
 
     private static boolean isEmpty(Object value) {
