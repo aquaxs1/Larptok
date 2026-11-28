@@ -82,6 +82,8 @@ public final class FakeVerifiedBadge {
     private static final String USERNAME_DATA = "com.ss.android.ugc.profile.business.ur.platform.UserNameData";
     /** The @username protocol being drawn, between {@link #beginUsername} and {@link #endUsername}. */
     private static Object usernameHeader;
+    /** @username protocols seen drawing, for {@link #refresh}. Weak: they go with their screen. */
+    private static final java.util.Map<Object, Boolean> SEEN = new java.util.WeakHashMap<Object, Boolean>();
 
     /** AccountUserNameProtocol starts drawing a profile's @username line. */
     public static void beginUsername(Object header) {
@@ -97,6 +99,26 @@ public final class FakeVerifiedBadge {
         Object header = usernameHeader;
         usernameHeader = null;
         if (header == null) return;
+        synchronized (SEEN) {
+            SEEN.put(header, Boolean.TRUE);
+        }
+        applyUsername(header);
+    }
+
+    /** Larp Verified was switched for [uid]: badge or unbadge its profile pages on screen right away. */
+    public static void refresh(String uid) {
+        if (uid == null) return;
+        java.util.List<Object> headers;
+        synchronized (SEEN) {
+            headers = new java.util.ArrayList<Object>(SEEN.keySet());
+        }
+        for (Object header : headers) {
+            if (uid.equals(uidOf(header))) applyUsername(header);
+        }
+    }
+
+    /** Puts the badge on, or takes it off, the @username line [header] draws. */
+    private static void applyUsername(Object header) {
         try {
             TextView line = usernameView(header);
             if (line == null) return;

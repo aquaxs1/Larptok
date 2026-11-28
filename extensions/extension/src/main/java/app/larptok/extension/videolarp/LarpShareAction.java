@@ -209,6 +209,7 @@ public final class LarpShareAction {
             if (now) VerifiedAccounts.add(uid, uniqueId, Reflect.string(user, "nickname"));
             else VerifiedAccounts.remove(uid);
             LarptokLog.i("Larp Verified " + (now ? "added" : "removed") + ": " + name);
+            app.larptok.extension.badge.FakeVerifiedBadge.refresh(uid);
             Context from = context != null ? context : LarptokApp.visibleActivity();
             if (from != null) {
                 Toast.makeText(from, (name != null ? name : "Account")
