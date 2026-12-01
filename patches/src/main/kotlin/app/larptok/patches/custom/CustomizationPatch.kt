@@ -13,7 +13,7 @@ val customizationPatch = bytecodePatch(
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_TIKTOK)
-    dependsOn(larptokHubPatch, larptokCorePatch)
+    dependsOn(larptokHubPatch, larptokCorePatch, iconResourcePatch)
     extendWith("extensions/extension.mpe")
 
     execute {

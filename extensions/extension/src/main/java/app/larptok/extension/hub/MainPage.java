@@ -59,6 +59,8 @@ final class MainPage extends HubPage {
                 LarptokHubActivity.PAGE_RAIL);
         link(list, FontPage.TITLE, "TikToks Schrift ändern oder eigene Schriftdateien nutzen",
                 LarptokHubActivity.PAGE_FONT);
+        link(list, IconPage.TITLE, "Eigenes Icon für den Startbildschirm",
+                LarptokHubActivity.PAGE_ICON);
 
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(list);
