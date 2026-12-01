@@ -17,5 +17,6 @@ val customizationPatch = bytecodePatch(
     extendWith("extensions/extension.mpe")
 
     execute {
+        hookRailOrder()
     }
 }

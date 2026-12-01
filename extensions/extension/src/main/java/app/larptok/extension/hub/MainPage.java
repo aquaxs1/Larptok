@@ -55,6 +55,8 @@ final class MainPage extends HubPage {
         list.addView(ui.sectionHeader("Customization"));
         link(list, EffectsPage.TITLE, "Schnee, Regen, Konfetti und mehr über der ganzen App",
                 LarptokHubActivity.PAGE_EFFECTS);
+        link(list, RailPage.TITLE, "Like, Kommentare, Teilen, Speichern und Folgen umsortieren",
+                LarptokHubActivity.PAGE_RAIL);
 
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(list);
