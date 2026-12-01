@@ -61,6 +61,8 @@ final class MainPage extends HubPage {
                 LarptokHubActivity.PAGE_FONT);
         link(list, IconPage.TITLE, "Eigenes Icon für den Startbildschirm",
                 LarptokHubActivity.PAGE_ICON);
+        link(list, ProfileFxPage.TITLE, "Animierter Rahmen ums Profilbild und Effekte wie bei Discord Nitro",
+                LarptokHubActivity.PAGE_PROFILE_FX);
 
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(list);

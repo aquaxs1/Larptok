@@ -19,5 +19,6 @@ val customizationPatch = bytecodePatch(
     execute {
         hookRailOrder()
         hookFonts()
+        hookProfileFx()
     }
 }
