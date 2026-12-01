@@ -16,6 +16,7 @@ import org.w3c.dom.Element
 private const val HUB = "Lapp/larptok/extension/hub/LarptokHub;"
 private const val HUB_ACTIVITY = "app.larptok.extension.hub.LarptokHubActivity"
 private const val HUB_TITLE = "Larptok Hub"
+private const val RESTART_ACTIVITY = "app.larptok.extension.hub.RestartActivity"
 
 /** Declares the Hub page, so it is our own activity instead of a borrowed TikTok one. */
 private val larptokHubManifestPatch = resourcePatch {
@@ -27,6 +28,14 @@ private val larptokHubManifestPatch = resourcePatch {
             activity.setAttribute("android:name", HUB_ACTIVITY)
             activity.setAttribute("android:exported", "false")
             application.appendChild(activity)
+            // Restarts TikTok from a process of its own (Hub: "Neu starten").
+            val restart = xml.createElement("activity")
+            restart.setAttribute("android:name", RESTART_ACTIVITY)
+            restart.setAttribute("android:exported", "false")
+            restart.setAttribute("android:process", ":larptok_restart")
+            restart.setAttribute("android:theme", "@android:style/Theme.Translucent.NoTitleBar")
+            restart.setAttribute("android:excludeFromRecents", "true")
+            application.appendChild(restart)
         }
     }
 }

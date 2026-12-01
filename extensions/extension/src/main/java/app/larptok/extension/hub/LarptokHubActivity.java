@@ -82,6 +82,7 @@ public final class LarptokHubActivity extends Activity {
         if (PAGE_VERIFIED.equals(name)) return new VerifiedPage(this, ui);
         if (PAGE_EFFECTS.equals(name)) return new EffectsPage(this, ui);
         if (PAGE_RAIL.equals(name)) return new RailPage(this, ui);
+        if (PAGE_FONT.equals(name)) return new FontPage(this, ui);
         if (PAGE_VIDEO_LARP_EDIT.equals(name)) return new VideoLarpEditPage(this, ui);
         return new MainPage(this, ui);
     }

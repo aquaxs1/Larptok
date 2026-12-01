@@ -41,6 +41,18 @@ public final class LarptokApp {
         }
     }
 
+    /** Restarts TikTok, through a helper activity in its own process (see RestartActivity). */
+    public static void restart(Activity from) {
+        try {
+            android.content.Intent intent = new android.content.Intent(from, app.larptok.extension.hub.RestartActivity.class);
+            intent.putExtra(app.larptok.extension.hub.RestartActivity.EXTRA_PID, android.os.Process.myPid());
+            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            from.startActivity(intent);
+        } catch (Throwable t) {
+            LarptokLog.e("Could not restart TikTok", t);
+        }
+    }
+
     /** The resumed activity, or null when none is on screen. */
     public static Activity visibleActivity() {
         context();

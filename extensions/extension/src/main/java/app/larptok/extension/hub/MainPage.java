@@ -57,6 +57,8 @@ final class MainPage extends HubPage {
                 LarptokHubActivity.PAGE_EFFECTS);
         link(list, RailPage.TITLE, "Like, Kommentare, Teilen, Speichern und Folgen umsortieren",
                 LarptokHubActivity.PAGE_RAIL);
+        link(list, FontPage.TITLE, "TikToks Schrift ändern oder eigene Schriftdateien nutzen",
+                LarptokHubActivity.PAGE_FONT);
 
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(list);
