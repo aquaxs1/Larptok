@@ -5,7 +5,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
 
-/** The Hub's start page: Logs, Info, then the (still empty) mod list. */
+/** The Hub's start page: Logs, Info, the mods, then customization. */
 final class MainPage extends HubPage {
     static final String TITLE = "Larptok Hub";
 
@@ -52,8 +52,21 @@ final class MainPage extends HubPage {
                     }
                 }));
 
+        list.addView(ui.sectionHeader("Customization"));
+        link(list, EffectsPage.TITLE, "Schnee, Regen, Konfetti und mehr über der ganzen App",
+                LarptokHubActivity.PAGE_EFFECTS);
+
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(list);
         return scroll;
+    }
+
+    private void link(LinearLayout list, String title, String subtitle, final String page) {
+        list.addView(ui.row(title, subtitle, new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                LarptokHub.openPage(activity, page);
+            }
+        }));
     }
 }

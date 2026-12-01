@@ -29,13 +29,53 @@ public final class LarptokSettings {
         return json == null ? fallback : json.optBoolean(key, fallback);
     }
 
-    public static synchronized void set(String key, boolean value) {
+    public static String getString(String key, String fallback) {
+        JSONObject json = load();
+        if (json == null || !json.has(key) || json.isNull(key)) return fallback;
+        return json.optString(key, fallback);
+    }
+
+    public static int getInt(String key, int fallback) {
+        JSONObject json = load();
+        return json == null ? fallback : json.optInt(key, fallback);
+    }
+
+    public static float getFloat(String key, float fallback) {
+        JSONObject json = load();
+        return json == null ? fallback : (float) json.optDouble(key, fallback);
+    }
+
+    public static void set(String key, boolean value) {
+        put(key, value);
+    }
+
+    public static void setString(String key, String value) {
+        put(key, value == null ? JSONObject.NULL : value);
+    }
+
+    public static void setInt(String key, int value) {
+        put(key, value);
+    }
+
+    public static void setFloat(String key, float value) {
+        put(key, (double) value);
+    }
+
+    /** Bumped on every change, so readers that cache derived values know to rebuild. */
+    private static volatile int version;
+
+    public static int version() {
+        return version;
+    }
+
+    private static synchronized void put(String key, Object value) {
         JSONObject json = load();
         if (json == null) return;
         try {
             JSONObject next = new JSONObject(json.toString());
             next.put(key, value);
             values = next;
+            version++;
             write(next);
         } catch (Throwable t) {
             LarptokLog.e("Could not save setting " + key, t);

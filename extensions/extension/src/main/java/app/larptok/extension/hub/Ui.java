@@ -150,6 +150,110 @@ final class Ui {
         return input;
     }
 
+    interface Choice {
+        void chosen(int index);
+    }
+
+    interface Slide {
+        void moved(int value);
+    }
+
+    /** A single-choice list, one row per label; the chosen row has its dot filled. */
+    View choices(String[] labels, int selected, final Choice listener) {
+        android.widget.RadioGroup group = new android.widget.RadioGroup(activity);
+        group.setOrientation(LinearLayout.VERTICAL);
+        group.setPadding(dp(8), 0, dp(16), 0);
+        for (int i = 0; i < labels.length; i++) {
+            android.widget.RadioButton button = new android.widget.RadioButton(activity);
+            button.setId(View.generateViewId());
+            button.setText(labels[i]);
+            button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            button.setTextColor(primary);
+            button.setPadding(dp(8), dp(10), dp(8), dp(10));
+            button.setTag(i);
+            group.addView(button, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            if (i == selected) button.setChecked(true);
+        }
+        group.setOnCheckedChangeListener(new android.widget.RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.RadioGroup radioGroup, int id) {
+                View checked = radioGroup.findViewById(id);
+                if (checked != null && checked.getTag() instanceof Integer) listener.chosen((Integer) checked.getTag());
+            }
+        });
+        return group;
+    }
+
+    /** A labelled slider from [min] to [max]; [format] turns the value into its label ("%d %%"). */
+    View slider(String label, final int min, int max, int value, final String format, final Slide listener) {
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(16), dp(8), dp(16), dp(8));
+        LinearLayout head = new LinearLayout(activity);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.addView(text(label, 16, primary), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView shown = text(String.format(java.util.Locale.ROOT, format, value), 15, secondary);
+        head.addView(shown);
+        box.addView(head);
+        android.widget.SeekBar bar = new android.widget.SeekBar(activity);
+        bar.setMax(max - min);
+        bar.setProgress(value - min);
+        bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar seekBar, int progress, boolean fromUser) {
+                shown.setText(String.format(java.util.Locale.ROOT, format, progress + min));
+                if (fromUser) listener.moved(progress + min);
+            }
+
+            @Override
+            public void onStartTrackingTouch(android.widget.SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(android.widget.SeekBar seekBar) {
+            }
+        });
+        box.addView(bar);
+        return box;
+    }
+
+    /** A row of round color swatches; the chosen one gets a ring. */
+    View swatches(final int[] colors, int selected, final Choice listener) {
+        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(activity);
+        scroll.setHorizontalScrollBarEnabled(false);
+        final LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(dp(12), dp(6), dp(12), dp(6));
+        for (int i = 0; i < colors.length; i++) {
+            final int index = i;
+            View dot = new View(activity);
+            dot.setBackground(swatch(colors[i], i == selected));
+            dot.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    for (int c = 0; c < row.getChildCount(); c++) {
+                        row.getChildAt(c).setBackground(swatch(colors[c], c == index));
+                    }
+                    listener.chosen(index);
+                }
+            });
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(40), dp(40));
+            params.setMargins(dp(4), 0, dp(4), 0);
+            row.addView(dot, params);
+        }
+        scroll.addView(row);
+        return scroll;
+    }
+
+    private GradientDrawable swatch(int color, boolean chosen) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setShape(GradientDrawable.OVAL);
+        shape.setColor(color);
+        shape.setStroke(chosen ? dp(3) : dp(1), chosen ? (dark ? 0xFFFFFFFF : 0xFF161823) : divider);
+        return shape;
+    }
+
     /** One label/value pair, used on the Info page. */
     View fact(String label, String value) {
         LinearLayout row = new LinearLayout(activity);
