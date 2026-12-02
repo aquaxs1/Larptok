@@ -40,6 +40,9 @@ public final class BackgroundView extends FrameLayout {
     private int videoWidth;
     private int videoHeight;
     private boolean shown;
+    /** The TikTok surface this layer replaces (0 = not known yet); the opacity blends with it. */
+    private int surface;
+    private int alpha = 255;
 
     public BackgroundView(Context context) {
         super(context);
@@ -55,12 +58,20 @@ public final class BackgroundView extends FrameLayout {
         return false;
     }
 
+    /** The surface color this layer stands in for; changes the blend and the default ground. */
+    public void setSurface(int color) {
+        color |= 0xFF000000;
+        if (color == surface) return;
+        surface = color;
+        reload();
+    }
+
     public void reload() {
         type = Backgrounds.type();
-        setAlpha(Backgrounds.opacity() / 100f);
+        alpha = Math.round(Backgrounds.opacity() * 2.55f);
         setVisibility("none".equals(type) ? GONE : VISIBLE);
         paint.setShader(null);
-        if ("pattern".equals(type)) paint.setShader(pattern(Backgrounds.pattern(), Backgrounds.color(), Backgrounds.color2()));
+        if ("pattern".equals(type)) paint.setShader(pattern(Backgrounds.pattern(), Backgrounds.color(), Backgrounds.color2(surface)));
         if ("image".equals(type)) {
             File file = Backgrounds.file();
             String key = file == null ? null : file.getPath() + file.lastModified();
@@ -114,6 +125,15 @@ public final class BackgroundView extends FrameLayout {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        if ("none".equals(type)) return;
+        // Under the chosen opacity lies the surface TikTok would have shown, not the window behind.
+        if (surface != 0 && alpha < 255) canvas.drawColor(surface);
+        int layer = alpha < 255 ? canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), alpha) : -1;
+        drawContent(canvas);
+        if (layer >= 0) canvas.restoreToCount(layer);
+    }
+
+    private void drawContent(Canvas canvas) {
         switch (type) {
             case "color":
                 canvas.drawColor(Backgrounds.color());
@@ -189,10 +209,12 @@ public final class BackgroundView extends FrameLayout {
             return;
         }
         if (video != null) {
+            video.setAlpha(alpha / 255f);
             placeVideo();
             return;
         }
         video = new TextureView(getContext());
+        video.setAlpha(alpha / 255f);
         addView(video, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
         video.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override

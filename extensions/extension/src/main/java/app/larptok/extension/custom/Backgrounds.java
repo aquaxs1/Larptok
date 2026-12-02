@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.res.TypedArray;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -15,7 +16,10 @@ import android.view.ViewTreeObserver;
 import android.view.Window;
 
 import java.io.File;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +61,23 @@ public final class Backgrounds {
     private static final Map<Activity, BackgroundView> VIEWS = new WeakHashMap<Activity, BackgroundView>();
     private static final Map<View, Drawable> STRIPPED = new WeakHashMap<View, Drawable>();
     private static final Map<View, Boolean> WATCHED = new WeakHashMap<View, Boolean>();
+    private static final Map<View, Window> WINDOWS = new WeakHashMap<View, Window>();
+    /** Window -> its status and navigation bar colors before they were made clear. */
+    private static final Map<Window, int[]> BARS = new WeakHashMap<Window, int[]>();
+    /** Views whose own color fields (a drawer's status bar scrim) were cleared: field -> original. */
+    private static final Map<View, Map<Field, Object>> FIELDS = new WeakHashMap<View, Map<Field, Object>>();
+    private static final Drawable CLEAR = new ColorDrawable(0);
+    /** Compose screens drawn through a filter that clears their surface color: view -> layer type before. */
+    private static final Map<View, Integer> FILTERED = new WeakHashMap<View, Integer>();
+    /** How sharply the Compose filter tells the surface from what lies on it. */
+    private static final float COMPOSE_STEEPNESS = 32f;
+    private static final Map<Class<?>, List<Field>> FIELD_CACHE = new HashMap<Class<?>, List<Field>>();
+    /** Video pagers that were given the surface color of the container around them. */
+    private static final Map<View, Drawable> GIVEN = new WeakHashMap<View, Drawable>();
+    /** Edge bars (tab bar, top bar) span the width and touch the top or bottom; this tall at least. */
+    private static final float MIN_BAR_HEIGHT = 0.02f;
+    /** Whether TikTok's surfaces that were made clear are dark (dark mode). */
+    private static volatile Boolean darkSurfaces;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private Backgrounds() {
@@ -74,9 +95,20 @@ public final class Backgrounds {
         return LarptokSettings.getInt(KEY_COLOR, 0xFF7B2FF7);
     }
 
-    /** The pattern's ground. Unset, it follows TikTok's theme so TikTok's text stays readable. */
+    /** The pattern's ground. Unset, it follows the surface it replaces, so TikTok's text stays readable. */
     public static int color2() {
-        return LarptokSettings.getInt(KEY_COLOR2, darkMode() ? 0xFF161823 : 0xFFF1F1F2);
+        Boolean dark = darkSurfaces;
+        return color2(dark != null ? dark : darkMode());
+    }
+
+    /** The pattern's ground over a surface of [surface] (0 when not known yet). */
+    public static int color2(int surface) {
+        if (surface == 0) return color2();
+        return color2(luminance(surface) < 0.5);
+    }
+
+    private static int color2(boolean dark) {
+        return LarptokSettings.getInt(KEY_COLOR2, dark ? 0xFF161823 : 0xFFF1F1F2);
     }
 
     private static boolean darkMode() {
@@ -125,10 +157,11 @@ public final class Backgrounds {
 
     /** Called whenever an activity is resumed: a background layer under its window's content. */
     public static void attach(Activity activity) {
-        if (activity.getClass().getName().startsWith("app.larptok.")) return; // The Hub keeps its look.
+        if (activity.getClass().getName().endsWith("RestartActivity")) return;
         Window window = activity.getWindow();
         if (window == null || !(window.getDecorView() instanceof ViewGroup)) return;
         final ViewGroup root = (ViewGroup) window.getDecorView();
+        WINDOWS.put(root, window);
         BackgroundView view;
         synchronized (VIEWS) {
             view = VIEWS.get(activity);
@@ -193,6 +226,10 @@ public final class Backgrounds {
         Set<View> video = new HashSet<View>();
         findVideo(root, video, width, height);
         strip(root, root, surfaces, video, width, height);
+        bars(root);
+        fields(root, root, surfaces, video, width, height);
+        compose(root, root, video, width, height);
+        applySurface(root);
     }
 
     private static Set<Integer> surfaceColors(View root) {
@@ -202,6 +239,8 @@ public final class Backgrounds {
         colors.add(0xFF121212);
         colors.add(0xFF161823);
         colors.add(0xFFF8F8F8);
+        colors.add(0xFFF5F5F5); // side drawer, light
+        colors.add(0xFF1E1E1E); // side drawer, dark
         try {
             TypedArray attrs = root.getContext().obtainStyledAttributes(new int[]{android.R.attr.colorBackground,
                     android.R.attr.windowBackground});
@@ -236,14 +275,32 @@ public final class Backgrounds {
 
     private static void strip(View view, View root, Set<Integer> surfaces, Set<View> video, int width, int height) {
         if (view instanceof BackgroundView || view.getVisibility() == View.GONE) return;
+        if (view != root && video.contains(view) && !GIVEN.containsKey(view)) {
+            // The feed: the color moves to the pager, so it stays behind the video but leaves the bars.
+            Drawable background = view.getBackground();
+            int color = plainColor(background);
+            if (color != 0 && (color >>> 24) >= 0xF0 && surfaces.contains(color | 0xFF000000)
+                    && view.getWidth() >= width * MIN_WIDTH && view.getHeight() >= height * MIN_HEIGHT) {
+                View inner = innerVideo(view, video, height);
+                if (inner != null && inner.getBackground() == null) {
+                    Drawable given = new ColorDrawable(color);
+                    inner.setBackground(given);
+                    GIVEN.put(inner, given);
+                    STRIPPED.put(view, background);
+                    view.setBackground(null);
+                    noteSurface(root, color);
+                }
+            }
+        }
         if (view != root && !video.contains(view)) {
             Drawable background = view.getBackground();
             int color = plainColor(background);
             if (color != 0) {
                 if ((color >>> 24) >= 0xF0 && surfaces.contains(color | 0xFF000000)
-                        && view.getWidth() >= width * MIN_WIDTH && view.getHeight() >= height * MIN_HEIGHT) {
+                        && view.getWidth() >= width * MIN_WIDTH && (view.getHeight() >= height * MIN_HEIGHT || edgeBar(view, height))) {
                     STRIPPED.put(view, background);
                     view.setBackground(null);
+                    noteSurface(root, color);
                 }
             }
         }
@@ -251,6 +308,194 @@ public final class Backgrounds {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) strip(group.getChildAt(i), root, surfaces, video, width, height);
         }
+    }
+
+    /** A full-width bar at the top or bottom of the window (TikTok's tab bar, a top bar). */
+    private static boolean edgeBar(View view, int height) {
+        if (view.getHeight() < height * MIN_BAR_HEIGHT) return false;
+        int[] at = new int[2];
+        view.getLocationInWindow(at);
+        int bottom = at[1] + view.getHeight();
+        return at[1] <= height * 0.08f || bottom >= height * 0.9f;
+    }
+
+    /**
+     * Tells the window's background layer which surface it replaces: its opacity blends with that
+     * color, and an unset pattern ground follows it (dark or light), so TikTok's text stays readable.
+     */
+    private static void noteSurface(View root, int color) {
+        darkSurfaces = luminance(color) < 0.5;
+        scanSurface = color; // The last one wins: it is drawn on top. Applied once the scan is done.
+    }
+
+    private static int scanSurface;
+
+    private static void applySurface(View root) {
+        int color = scanSurface;
+        scanSurface = 0;
+        if (color == 0 || !(root instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) root;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof BackgroundView) {
+                ((BackgroundView) child).setSurface(color);
+                return;
+            }
+        }
+    }
+
+    /** Clears the window's status and navigation bar colors, so the background shows there too. */
+    private static void bars(View root) {
+        Window window = WINDOWS.get(root);
+        if (window == null) return;
+        try {
+            int status = window.getStatusBarColor();
+            int nav = window.getNavigationBarColor();
+            if (status == 0 && nav == 0) return;
+            int[] saved = BARS.get(window);
+            if (saved == null) {
+                saved = new int[]{0, 0};
+                BARS.put(window, saved);
+            }
+            if (status != 0) {
+                saved[0] = status;
+                window.setStatusBarColor(0);
+            }
+            if (nav != 0) {
+                saved[1] = nav;
+                window.setNavigationBarColor(0);
+            }
+            if (Build.VERSION.SDK_INT >= 29) window.setNavigationBarContrastEnforced(false);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Some layouts paint a surface themselves from a color drawable they hold (a drawer's status
+     * bar scrim). Such fields of TikTok's large views are swapped for a clear drawable.
+     */
+    private static void fields(View view, View root, Set<Integer> surfaces, Set<View> video, int width, int height) {
+        if (view instanceof BackgroundView || view.getVisibility() == View.GONE) return;
+        if (view != root && !view.willNotDraw()
+                && view.getWidth() >= width * MIN_WIDTH && view.getHeight() >= height * MIN_HEIGHT) {
+            boolean changed = false;
+            for (Field field : drawableFields(view.getClass())) {
+                try {
+                    Object value = field.get(view);
+                    if (!(value instanceof ColorDrawable) || value == CLEAR) continue;
+                    int color = ((ColorDrawable) value).getColor();
+                    if ((color >>> 24) < 0xF0 || !surfaces.contains(color | 0xFF000000)) continue;
+                    field.set(view, CLEAR);
+                    Map<Field, Object> cleared = FIELDS.get(view);
+                    if (cleared == null) {
+                        cleared = new HashMap<Field, Object>();
+                        FIELDS.put(view, cleared);
+                    }
+                    cleared.put(field, value);
+                    noteSurface(root, color);
+                    changed = true;
+                } catch (Throwable ignored) {
+                }
+            }
+            if (changed) view.invalidate();
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) fields(group.getChildAt(i), root, surfaces, video, width, height);
+        }
+    }
+
+    /** The instance Drawable fields TikTok's own classes declare (not Android's), cached. */
+    private static List<Field> drawableFields(Class<?> start) {
+        List<Field> fields = FIELD_CACHE.get(start);
+        if (fields != null) return fields;
+        fields = new ArrayList<Field>();
+        for (Class<?> type = start; type != null; type = type.getSuperclass()) {
+            String name = type.getName();
+            if (name.startsWith("android.") || name.startsWith("java.")) break;
+            try {
+                for (Field field : type.getDeclaredFields()) {
+                    if (Modifier.isStatic(field.getModifiers()) || field.getType() != Drawable.class) continue;
+                    field.setAccessible(true);
+                    fields.add(field);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        FIELD_CACHE.put(start, fields);
+        return fields;
+    }
+
+    /**
+     * The first view below [view] on the way to the video that is clearly shorter than it (the
+     * feed's pager, without the bars around it), or null.
+     */
+    private static View innerVideo(View view, Set<View> video, int height) {
+        if (!(view instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (!video.contains(child)) continue;
+            if (child.getHeight() < view.getHeight() - height * 0.02f) return child;
+            return innerVideo(child, video, height);
+        }
+        return null;
+    }
+
+    /**
+     * Compose screens paint their surface themselves, so there is no background to remove.
+     * Instead they are drawn into a layer whose filter turns pixels of the surface's brightness
+     * transparent and keeps everything that differs from it (text, cards, icons) opaque.
+     */
+    private static void compose(View view, View root, Set<View> video, int width, int height) {
+        if (view instanceof BackgroundView || view.getVisibility() == View.GONE) return;
+        if (view.getClass().getName().equals("androidx.compose.ui.platform.AndroidComposeView")) {
+            if (!FILTERED.containsKey(view) && !video.contains(view)
+                    && view.getWidth() >= width * MIN_WIDTH && view.getHeight() >= height * 0.5f) {
+                int surface = composeSurface(root);
+                double light = luminance(surface);
+                boolean dark = light < 0.5;
+                // alpha' = s * (lum - t * a) on dark surfaces, s * (t * a - lum) on light ones.
+                float sign = dark ? 1f : -1f;
+                float k = COMPOSE_STEEPNESS * sign;
+                float t = (float) light;
+                android.graphics.ColorMatrix matrix = new android.graphics.ColorMatrix(new float[]{
+                        1, 0, 0, 0, 0,
+                        0, 1, 0, 0, 0,
+                        0, 0, 1, 0, 0,
+                        k * 0.299f, k * 0.587f, k * 0.114f, -k * t, 0});
+                android.graphics.Paint paint = new android.graphics.Paint();
+                paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(matrix));
+                FILTERED.put(view, view.getLayerType());
+                view.setLayerType(View.LAYER_TYPE_HARDWARE, paint);
+                noteSurface(root, surface);
+            }
+            return;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) compose(group.getChildAt(i), root, video, width, height);
+        }
+    }
+
+    /** The color a Compose screen most likely paints as its surface: the window's. */
+    private static int composeSurface(View root) {
+        Drawable window = root.getBackground();
+        if (window instanceof ColorDrawable && (((ColorDrawable) window).getColor() >>> 24) != 0) {
+            return ((ColorDrawable) window).getColor() | 0xFF000000;
+        }
+        try {
+            TypedArray attrs = root.getContext().obtainStyledAttributes(new int[]{android.R.attr.colorBackground});
+            int color = attrs.getColor(0, 0xFFFFFFFF);
+            attrs.recycle();
+            return color | 0xFF000000;
+        } catch (Throwable t) {
+            return 0xFFFFFFFF;
+        }
+    }
+
+    static double luminance(int color) {
+        return (0.299 * ((color >> 16) & 0xFF) + 0.587 * ((color >> 8) & 0xFF) + 0.114 * (color & 0xFF)) / 255d;
     }
 
     /** The single fill color of a plain background (color, or a one-color shape), else 0. */
@@ -272,5 +517,37 @@ public final class Backgrounds {
             if (view != null && view.getBackground() == null) view.setBackground(entry.getValue());
         }
         STRIPPED.clear();
+        for (Map.Entry<View, Map<Field, Object>> entry : new ArrayList<Map.Entry<View, Map<Field, Object>>>(FIELDS.entrySet())) {
+            View view = entry.getKey();
+            if (view == null) continue;
+            for (Map.Entry<Field, Object> field : entry.getValue().entrySet()) {
+                try {
+                    if (field.getKey().get(view) == CLEAR) field.getKey().set(view, field.getValue());
+                } catch (Throwable ignored) {
+                }
+            }
+            view.invalidate();
+        }
+        FIELDS.clear();
+        for (Map.Entry<View, Integer> entry : new ArrayList<Map.Entry<View, Integer>>(FILTERED.entrySet())) {
+            View view = entry.getKey();
+            if (view != null) view.setLayerType(entry.getValue(), null);
+        }
+        FILTERED.clear();
+        for (Map.Entry<View, Drawable> entry : new ArrayList<Map.Entry<View, Drawable>>(GIVEN.entrySet())) {
+            View view = entry.getKey();
+            if (view != null && view.getBackground() == entry.getValue()) view.setBackground(null);
+        }
+        GIVEN.clear();
+        for (Map.Entry<Window, int[]> entry : new ArrayList<Map.Entry<Window, int[]>>(BARS.entrySet())) {
+            Window window = entry.getKey();
+            if (window == null) continue;
+            try {
+                if (entry.getValue()[0] != 0 && window.getStatusBarColor() == 0) window.setStatusBarColor(entry.getValue()[0]);
+                if (entry.getValue()[1] != 0 && window.getNavigationBarColor() == 0) window.setNavigationBarColor(entry.getValue()[1]);
+            } catch (Throwable ignored) {
+            }
+        }
+        BARS.clear();
     }
 }

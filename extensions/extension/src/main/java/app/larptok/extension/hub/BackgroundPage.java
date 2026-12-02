@@ -67,8 +67,8 @@ final class BackgroundPage extends HubPage {
         body.removeAllViews();
         String type = Backgrounds.type();
         body.addView(ui.paragraph("Ersetzt die weißen bzw. schwarzen Flächen von TikTok (Profil, Inbox, "
-                + "Listen) durch deinen Hintergrund. Der Video-Feed bleibt, wie er ist. Mit „Aus“ ist alles "
-                + "wieder original."));
+                + "Listen, Menü, Einstellungen, Status- und Tab-Leiste, dieser Hub) durch deinen Hintergrund. "
+                + "Hinter Videos bleibt es schwarz. Mit „Aus“ ist alles wieder original."));
 
         preview = new Preview(activity);
         int height = ui.dp(320);
