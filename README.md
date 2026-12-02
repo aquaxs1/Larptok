@@ -15,19 +15,21 @@ Referenz-Bundle angewendet.
 |---|---|
 | Larptok Hub | Eintrag „Larptok Hub“ unten in „Settings and privacy“, mit den Seiten Logs, Info und Mods |
 | Video Larp | Button „Larp“ im Teilen-Menü: Likes, Kommentare, Speicherungen, Shares und Caption für jedes Video ändern |
-| Fake verified badge | Blaues Verified-Badge auf dem eigenen Profil und in der Titelleiste, im Hub abschaltbar |
+| Fake verified badge | Blaues Verified-Badge auf dem eigenen Profil, in der Titelleiste und (per „Larp Verified“) für andere Accounts überall |
+| Customization | Effekte über der App (Schnee, Regen, Konfetti …), Feed-Knöpfe umsortieren, Schriftart (auch eigene Dateien), App-Icons, Profil-Animation (Rahmen + Effekt), Hintergründe (Farbe, Muster, Bild/GIF, Video) |
 
 ## Bauen und patchen
 
 ```
 cd patches && gradlew.bat build
 "%JAVA_HOME%\bin\java.exe" -Xmx8g -jar tools\morphe-desktop-2.4.0-dev.3-all.jar patch ^
-  -p tools\patches-0.11.0-dev.7.mpp -d "Show follow status" ^
+  -p tools\patches-0.11.0-dev.7.mpp -d "Show follow status" -d "Use system font" ^
   -p patches\patches\build\libs\patches-1.0.0.mpp apks\tiktok-47.4.3.apk
 ```
 
 `-d "Show follow status"` ist nötig, weil dieser Referenz-Patch dieselben Profil-Methoden
-verändert wie „Fake verified badge“.
+verändert wie „Fake verified badge“. `-d "Use system font"` ist nötig, weil dieser Referenz-Patch
+TikToks Schrift-Engine verändert, die „Customization“ für die Schriftart-Wahl hookt.
 
 ## Lizenz
 
