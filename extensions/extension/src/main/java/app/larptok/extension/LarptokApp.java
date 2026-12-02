@@ -44,6 +44,7 @@ public final class LarptokApp {
     /** Restarts TikTok, through a helper activity in its own process (see RestartActivity). */
     public static void restart(Activity from) {
         try {
+            LarptokSettings.flush();
             android.content.Intent intent = new android.content.Intent(from, app.larptok.extension.hub.RestartActivity.class);
             intent.putExtra(app.larptok.extension.hub.RestartActivity.EXTRA_PID, android.os.Process.myPid());
             intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);

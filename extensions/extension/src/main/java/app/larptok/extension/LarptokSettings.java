@@ -76,7 +76,7 @@ public final class LarptokSettings {
             next.put(key, value);
             values = next;
             version++;
-            write(next);
+            scheduleWrite();
         } catch (Throwable t) {
             LarptokLog.e("Could not save setting " + key, t);
         }
@@ -100,6 +100,36 @@ public final class LarptokSettings {
             values = loaded;
             return loaded;
         }
+    }
+
+    private static android.os.Handler writer;
+    private static final Runnable WRITE = new Runnable() {
+        @Override
+        public void run() {
+            try {
+                JSONObject json = values;
+                if (json != null) write(json);
+            } catch (Throwable t) {
+                LarptokLog.e("Could not write " + FILE, t);
+            }
+        }
+    };
+
+    /** Writes pending changes now (before TikTok is restarted). */
+    public static synchronized void flush() {
+        if (writer != null) writer.removeCallbacks(WRITE);
+        WRITE.run();
+    }
+
+    /** Saves a moment later on a background thread, so a dragged slider writes once. */
+    private static synchronized void scheduleWrite() {
+        if (writer == null) {
+            android.os.HandlerThread thread = new android.os.HandlerThread("Larptok-Settings");
+            thread.start();
+            writer = new android.os.Handler(thread.getLooper());
+        }
+        writer.removeCallbacks(WRITE);
+        writer.postDelayed(WRITE, 300);
     }
 
     private static void write(JSONObject json) throws Exception {

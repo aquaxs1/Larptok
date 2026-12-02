@@ -63,6 +63,8 @@ final class MainPage extends HubPage {
                 LarptokHubActivity.PAGE_ICON);
         link(list, ProfileFxPage.TITLE, "Animierter Rahmen ums Profilbild und Effekte wie bei Discord Nitro",
                 LarptokHubActivity.PAGE_PROFILE_FX);
+        link(list, BackgroundPage.TITLE, "Farbe, Muster, Bild, GIF oder Video statt Weiß/Schwarz",
+                LarptokHubActivity.PAGE_BACKGROUND);
 
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(list);

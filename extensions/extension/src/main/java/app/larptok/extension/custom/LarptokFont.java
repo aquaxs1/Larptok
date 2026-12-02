@@ -67,7 +67,8 @@ public final class LarptokFont {
             if (Build.VERSION.SDK_INT >= 28) {
                 return Typeface.create(chosen, Math.max(1, Math.min(1000, weight)), italic);
             }
-            int flags = (weight >= 600 ? Typeface.BOLD : 0) | (italic ? Typeface.ITALIC : 0);
+            boolean bold = weight >= 600;
+            int flags = bold && italic ? Typeface.BOLD_ITALIC : bold ? Typeface.BOLD : italic ? Typeface.ITALIC : Typeface.NORMAL;
             return Typeface.create(chosen, flags);
         } catch (Throwable t) {
             return original;
