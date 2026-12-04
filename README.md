@@ -16,7 +16,9 @@ Referenz-Bundle angewendet.
 | Larptok Hub | Eintrag „Larptok Hub“ unten in „Settings and privacy“, mit den Seiten Logs, Info und Mods |
 | Video Larp | Button „Larp“ im Teilen-Menü: Likes, Kommentare, Speicherungen, Shares und Caption für jedes Video ändern |
 | Fake verified badge | Blaues Verified-Badge auf dem eigenen Profil, in der Titelleiste und (per „Larp Verified“) für andere Accounts überall |
-| Customization | Effekte über der App (Schnee, Regen, Konfetti …), Feed-Knöpfe umsortieren, Schriftart (auch eigene Dateien), App-Icons, Profil-Animation (Rahmen + Effekt), Hintergründe (Farbe, Muster, Bild/GIF, Video) |
+| Customization | Effekte über der App (Schnee, Regen, Konfetti …), Feed-Knöpfe umsortieren, Schriftart (auch eigene Dateien), 15 App-Icons (einfarbig und Bild-Icons), Profil-Animation (Rahmen + Effekt), Hintergründe (Farbe, Muster, Bild/GIF, Video) |
+| Ad skipper | Nimmt Werbung aus dem „Für dich“- und „Folge ich“-Feed (auch eingeschobene Mid-Roll-Werbung), bevor sie gezeigt wird |
+| Auto-clear search history | Löscht den Suchverlauf auf dem Handy automatisch (bei jedem App-Start oder nach 15 Min / 1 Std / 1 Tag / 7 Tagen) oder sofort |
 
 ## Bauen und patchen
 

@@ -32,6 +32,8 @@ public final class LarptokHubActivity extends Activity {
     public static final String PAGE_PROFILE_FX = "profile_fx";
     public static final String PAGE_BACKGROUND = "background";
     public static final String PAGE_VIDEO_LARP_EDIT = "video_larp_edit";
+    public static final String PAGE_AD_SKIPPER = "ad_skipper";
+    public static final String PAGE_SEARCH_HISTORY = "search_history";
     private HubPage page;
 
     @Override
@@ -87,6 +89,8 @@ public final class LarptokHubActivity extends Activity {
         if (PAGE_PROFILE_FX.equals(name)) return new ProfileFxPage(this, ui);
         if (PAGE_BACKGROUND.equals(name)) return new BackgroundPage(this, ui);
         if (PAGE_VIDEO_LARP_EDIT.equals(name)) return new VideoLarpEditPage(this, ui);
+        if (PAGE_AD_SKIPPER.equals(name)) return new AdSkipperPage(this, ui);
+        if (PAGE_SEARCH_HISTORY.equals(name)) return new SearchHistoryPage(this, ui);
         return new MainPage(this, ui);
     }
 

@@ -13,8 +13,10 @@ import app.larptok.extension.LarptokLog;
  */
 public final class IconSwitcher {
     /** Kept in step with the patch's icon list. */
-    public static final String[] KEYS = {"original", "gold", "white", "mono", "neon", "ocean", "sunset", "larptok"};
-    public static final String[] LABELS = {"Original", "Gold", "Weiß", "Mono", "Neon", "Ozean", "Sunset", "Larptok"};
+    public static final String[] KEYS = {"original", "gold", "white", "mono", "neon", "ocean", "sunset", "larptok",
+            "money", "craft", "royale", "winter", "summer", "autumn", "spring"};
+    public static final String[] LABELS = {"Original", "Gold", "Weiß", "Mono", "Neon", "Ozean", "Sunset", "Larptok",
+            "Money", "Minecraft", "Fortnite", "Winter", "Sommer", "Herbst", "Frühling"};
 
     private IconSwitcher() {
     }

@@ -5,7 +5,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
 
-/** The Hub's start page: Logs, Info, the mods, then customization. */
+/** The Hub's start page: Logs, Info, the mods, tools, then customization. */
 final class MainPage extends HubPage {
     static final String TITLE = "Larptok Hub";
 
@@ -51,6 +51,12 @@ final class MainPage extends HubPage {
                         LarptokHub.openPage(activity, LarptokHubActivity.PAGE_VIDEO_LARP);
                     }
                 }));
+
+        list.addView(ui.sectionHeader("Tools"));
+        link(list, AdSkipperPage.TITLE, "Werbung im Feed automatisch überspringen",
+                LarptokHubActivity.PAGE_AD_SKIPPER);
+        link(list, SearchHistoryPage.TITLE, "Suchverlauf automatisch löschen",
+                LarptokHubActivity.PAGE_SEARCH_HISTORY);
 
         list.addView(ui.sectionHeader("Customization"));
         link(list, EffectsPage.TITLE, "Schnee, Regen, Konfetti und mehr über der ganzen App",
