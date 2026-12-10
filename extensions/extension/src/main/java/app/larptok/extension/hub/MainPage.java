@@ -22,6 +22,8 @@ final class MainPage extends HubPage {
     View content() {
         LinearLayout list = new LinearLayout(activity);
         list.setOrientation(LinearLayout.VERTICAL);
+        View header = header();
+        if (header != null) list.addView(header);
 
         list.addView(ui.row(LogsPage.TITLE, "Letzte Larptok-Meldungen und Abstürze", new View.OnClickListener() {
             @Override
@@ -57,6 +59,16 @@ final class MainPage extends HubPage {
                 LarptokHubActivity.PAGE_AD_SKIPPER);
         link(list, SearchHistoryPage.TITLE, "Suchverlauf automatisch löschen",
                 LarptokHubActivity.PAGE_SEARCH_HISTORY);
+        link(list, SharePinsPage.TITLE, "Kontakte, Apps und Aktionen im Teilen-Menü vorne anpinnen",
+                LarptokHubActivity.PAGE_SHARE_PINS);
+        toggle(list, "Exakte Zahlen", "1.234.567 statt 1,2 Mio. bei Likes, Kommentaren und mehr",
+                app.larptok.extension.tools.ExactCounts.KEY, false);
+        toggle(list, "Kein Video-Loop", "Videos bleiben am Ende stehen statt neu zu starten",
+                app.larptok.extension.tools.VideoLoop.KEY, false);
+        toggle(list, "Screenshots erlauben", "Screenshots und Bildschirmaufnahmen überall, nie schwarz "
+                + "(nach Neustart von TikTok)", app.larptok.extension.tools.ScreenCapture.KEY, false);
+        toggle(list, "Account-Vorschläge ausblenden", "„Vorgeschlagene Accounts“ in Inbox, Profilen und Feed",
+                app.larptok.extension.tools.SuggestedAccounts.KEY, false);
 
         list.addView(ui.sectionHeader("Customization"));
         link(list, EffectsPage.TITLE, "Schnee, Regen, Konfetti und mehr über der ganzen App",
@@ -75,6 +87,39 @@ final class MainPage extends HubPage {
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(list);
         return scroll;
+    }
+
+    private void toggle(LinearLayout list, String title, String subtitle, final String key, boolean fallback) {
+        list.addView(ui.switchRow(title, subtitle, app.larptok.extension.LarptokSettings.get(key, fallback),
+                new android.widget.CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(android.widget.CompoundButton button, boolean checked) {
+                        app.larptok.extension.LarptokSettings.set(key, checked);
+                    }
+                }));
+    }
+
+    /** The Larptok logo and name above the rows. */
+    private View header() {
+        int id = activity.getResources().getIdentifier("larptok_logo", "drawable", activity.getPackageName());
+        if (id == 0) return null;
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.HORIZONTAL);
+        box.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        box.setPadding(ui.dp(16), ui.dp(16), ui.dp(16), ui.dp(8));
+        android.widget.ImageView logo = new android.widget.ImageView(activity);
+        logo.setImageResource(id);
+        logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        box.addView(logo, new LinearLayout.LayoutParams(ui.dp(56), ui.dp(56)));
+        LinearLayout texts = new LinearLayout(activity);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setPadding(ui.dp(14), 0, 0, 0);
+        android.widget.TextView name = ui.text("Larptok", 22, ui.primary);
+        name.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        texts.addView(name);
+        texts.addView(ui.text("v" + app.larptok.extension.LarptokInfo.VERSION + " · This app uses code from Morphe", 12, ui.secondary));
+        box.addView(texts);
+        return box;
     }
 
     private void link(LinearLayout list, String title, String subtitle, final String page) {

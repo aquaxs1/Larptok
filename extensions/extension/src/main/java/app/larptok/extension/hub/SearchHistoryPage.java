@@ -1,5 +1,6 @@
 package app.larptok.extension.hub;
 
+import app.larptok.extension.i18n.Tr;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -48,7 +49,7 @@ final class SearchHistoryPage extends HubPage {
             @Override
             public void onClick(View view) {
                 SearchHistoryCleaner.clearNow();
-                Toast.makeText(activity, "Wird gelöscht, sobald du die Suche öffnest", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Tr.t("Wird gelöscht, sobald du die Suche öffnest"), Toast.LENGTH_SHORT).show();
             }
         }));
         list.addView(ui.paragraph("Gelöscht wird nur die Kopie auf diesem Handy. Was TikTok auf seinen Servern "

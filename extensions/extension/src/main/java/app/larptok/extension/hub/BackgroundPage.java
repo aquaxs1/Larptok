@@ -1,5 +1,6 @@
 package app.larptok.extension.hub;
 
+import app.larptok.extension.i18n.Tr;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -265,7 +266,7 @@ final class BackgroundPage extends HubPage {
     }
 
     private void toast(String message) {
-        Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, Tr.t(message), Toast.LENGTH_SHORT).show();
     }
 
     /** The background as the screen will show it, scaled down; drag and pinch place a picture or video. */

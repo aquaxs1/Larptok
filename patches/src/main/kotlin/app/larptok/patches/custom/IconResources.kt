@@ -28,7 +28,7 @@ private val ICONS = listOf(
     IconVariant("neon", listOf("#7B2FF7", "#F107A3"), "#FFFFFF"),
     IconVariant("ocean", listOf("#0F6FFF", "#22D3EE"), "#FFFFFF"),
     IconVariant("sunset", listOf("#FF5F6D", "#FFC371"), "#FFFFFF"),
-    IconVariant("larptok", listOf("#25F4EE", "#FE2C55"), "#FFFFFF"),
+    IconVariant("larptok", art = true), // The Larptok logo, the launcher icon after patching.
     IconVariant("money", art = true),
     IconVariant("craft", art = true),
     IconVariant("royale", art = true),
@@ -46,6 +46,8 @@ private val ICONS = listOf(
 private const val NOTE_PATH = "M55.7,32.1L55.7,62.4A7.6,7.6 0 1 1 48.1,54.8L48.1,49.4A13,13 0 1 0 61.1,62.4" +
     "L61.1,45.3C64.3,47.62 68.1,48.93 72.2,48.9L72.2,42.9C66.5,42.4 61.9,37.8 61.4,32.1Z"
 
+/** The icon the launcher shows until another is picked in the Hub. Kept in step with IconSwitcher.DEFAULT. */
+private const val DEFAULT_ICON = "larptok"
 private const val ALIAS_PREFIX = "app.larptok.icon."
 private const val LAUNCHER_ALIAS = "com.ss.android.ugc.aweme.splash.SplashActivity"
 private const val MAIN_ACTIVITY = "com.ss.android.ugc.aweme.main.MainActivity"
@@ -90,12 +92,12 @@ internal val iconResourcePatch = resourcePatch {
                 .filter { it.hasChild("action", "android.intent.action.MAIN") && it.hasChild("category", "android.intent.category.LAUNCHER") }
                 .forEach { launcher.removeChild(it) }
 
-            ICONS.forEachIndexed { index, icon ->
+            ICONS.forEach { icon ->
                 val alias = xml.createElement("activity-alias")
                 alias.setAttribute("android:name", aliasName(icon.key))
                 alias.setAttribute("android:targetActivity", MAIN_ACTIVITY)
                 alias.setAttribute("android:exported", "true")
-                alias.setAttribute("android:enabled", if (index == 0) "true" else "false")
+                alias.setAttribute("android:enabled", if (icon.key == DEFAULT_ICON) "true" else "false")
                 if (icon.custom) {
                     alias.setAttribute("android:icon", "@mipmap/larptok_icon_${icon.key}")
                     alias.setAttribute("android:roundIcon", "@mipmap/larptok_icon_${icon.key}")

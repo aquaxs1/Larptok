@@ -1,5 +1,6 @@
 package app.larptok.extension.hub;
 
+import app.larptok.extension.i18n.Tr;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -66,7 +67,7 @@ final class VideoLarpPage extends HubPage {
             return;
         }
         for (final Larp larp : all) {
-            String title = larp.author != null ? larp.author : "Video " + larp.aid;
+            String title = larp.author != null ? larp.author : Tr.t("Video ") + larp.aid;
             videos.addView(ui.row(title, summary(larp), new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {

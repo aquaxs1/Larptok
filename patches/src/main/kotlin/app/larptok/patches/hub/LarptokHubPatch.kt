@@ -14,13 +14,42 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import org.w3c.dom.Element
 
 private const val HUB = "Lapp/larptok/extension/hub/LarptokHub;"
+
+private object LarptokHubStrings
 private const val HUB_ACTIVITY = "app.larptok.extension.hub.LarptokHubActivity"
 private const val HUB_TITLE = "Larptok Hub"
 private const val RESTART_ACTIVITY = "app.larptok.extension.hub.RestartActivity"
 
+/**
+ * The Larptok note for the settings row, 24 dp: TikTok's row icons are vectors it tints itself.
+ * The path is Larptok's own note (also in IconResources), moved so its middle sits in the middle.
+ */
+private const val NOTE_VECTOR = """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group android:translateX="-30" android:translateY="-30">
+        <path
+            android:fillColor="#FF161823"
+            android:pathData="M55.7,32.1L55.7,62.4A7.6,7.6 0 1 1 48.1,54.8L48.1,49.4A13,13 0 1 0 61.1,62.4L61.1,45.3C64.3,47.62 68.1,48.93 72.2,48.9L72.2,42.9C66.5,42.4 61.9,37.8 61.4,32.1Z"/>
+    </group>
+</vector>
+"""
+
 /** Declares the Hub page, so it is our own activity instead of a borrowed TikTok one. */
 private val larptokHubManifestPatch = resourcePatch {
     execute {
+        decode("res/**")
+        val res = get("res")
+        // The logo for the Hub's header and the note for the settings row.
+        val logo = LarptokHubStrings::class.java.classLoader.getResourceAsStream("larptok/larptok_logo.webp")
+            ?: throw PatchException("Larptok Hub: larptok_logo.webp is missing from the patches.")
+        java.io.File(res, "drawable-nodpi").mkdirs()
+        logo.use { input -> java.io.File(res, "drawable-nodpi/larptok_logo.webp").outputStream().use { input.copyTo(it) } }
+        java.io.File(res, "drawable/larptok_note.xml").apply { parentFile.mkdirs() }.writeText(NOTE_VECTOR)
+
         document("AndroidManifest.xml").use { xml ->
             val application = xml.getElementsByTagName("application").item(0) as? Element
                 ?: throw PatchException("Larptok Hub: the manifest has no <application>.")
@@ -59,6 +88,12 @@ val larptokHubPatch = bytecodePatch(
             if (index < 0) throw PatchException("Larptok Hub: \"$WHATS_NEW_TITLE\" not found in the row state.")
             val register = getInstruction<OneRegisterInstruction>(index).registerA
             replaceInstruction(index, "const-string v$register, \"$HUB_TITLE\"")
+            // Icon: the row's vector icon becomes the Larptok note.
+            implementation!!.instructions.withIndex()
+                .filter { it.value.opcode == Opcode.RETURN_VOID }
+                .map { it.index }
+                .asReversed()
+                .forEach { addInstructions(it, "invoke-static/range { p0 .. p0 }, $HUB->brandRow(Ljava/lang/Object;)V") }
         }
 
         // Click: open the Hub instead of TikTok's internal What's New page.

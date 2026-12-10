@@ -36,6 +36,8 @@ public final class BackgroundView extends FrameLayout {
     private Drawable picture;
     private String pictureFor;
     private TextureView video;
+    /** The file the video layer plays (path + modified time), to restart it when the choice changes. */
+    private String videoFor;
     private MediaPlayer player;
     private int videoWidth;
     private int videoHeight;
@@ -99,9 +101,11 @@ public final class BackgroundView extends FrameLayout {
         super.onWindowVisibilityChanged(visibility);
         shown = visibility == VISIBLE;
         try {
-            if (player != null) {
-                if (shown) player.start();
-                else player.pause();
+            // A hidden window lets its decoder go (each window has its own layer, and phones only
+            // have a few decoders); it starts again, with the current file, when it shows again.
+            if ("video".equals(type)) {
+                if (shown) startVideo();
+                else stopVideo();
             }
             if (Build.VERSION.SDK_INT >= 28 && picture instanceof AnimatedImageDrawable) {
                 if (shown) ((AnimatedImageDrawable) picture).start();
@@ -208,11 +212,16 @@ public final class BackgroundView extends FrameLayout {
             stopVideo();
             return;
         }
-        if (video != null) {
+        String key = file.getPath() + file.lastModified();
+        if (video != null && key.equals(videoFor)) {
             video.setAlpha(alpha / 255f);
             placeVideo();
             return;
         }
+        stopVideo();
+        if (getWindowVisibility() != VISIBLE) return; // Started when the window shows.
+        shown = true;
+        videoFor = key;
         video = new TextureView(getContext());
         video.setAlpha(alpha / 255f);
         addView(video, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
@@ -231,6 +240,13 @@ public final class BackgroundView extends FrameLayout {
                             videoWidth = w;
                             videoHeight = h;
                             placeVideo();
+                        }
+                    });
+                    player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+                        @Override
+                        public boolean onError(MediaPlayer mp, int what, int extra) {
+                            LarptokLog.w("Background video stopped: error " + what + "/" + extra);
+                            return true;
                         }
                     });
                     player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
@@ -278,18 +294,28 @@ public final class BackgroundView extends FrameLayout {
             removeView(video);
             video = null;
         }
+        videoFor = null;
         videoWidth = 0;
         videoHeight = 0;
     }
 
+    /**
+     * Released off the main thread: release() waits for the decoder, and the decoder can wait for
+     * the render thread that is drawing this window, which waits for the main thread (a freeze).
+     */
     private void releasePlayer() {
-        if (player != null) {
-            try {
-                player.release();
-            } catch (Throwable ignored) {
+        final MediaPlayer old = player;
+        player = null;
+        if (old == null) return;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    old.release();
+                } catch (Throwable ignored) {
+                }
             }
-            player = null;
-        }
+        }, "Larptok-bg-release").start();
     }
 
     /** A repeating tile of [name] in [fg] on [bg]. */

@@ -1,5 +1,6 @@
 package app.larptok.extension.hub;
 
+import app.larptok.extension.i18n.Tr;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Configuration;
@@ -43,7 +44,7 @@ final class Ui {
 
     TextView text(String value, int sp, int color) {
         TextView view = new TextView(activity);
-        view.setText(value);
+        view.setText(Tr.t(value));
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         view.setTextColor(color);
         return view;
@@ -128,7 +129,7 @@ final class Ui {
     android.widget.EditText input(String value, String hint, boolean multiLine) {
         android.widget.EditText input = new android.widget.EditText(activity);
         input.setText(value);
-        input.setHint(hint);
+        input.setHint(Tr.t(hint));
         input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         input.setTextColor(primary);
         input.setHintTextColor(secondary);
@@ -166,7 +167,7 @@ final class Ui {
         for (int i = 0; i < labels.length; i++) {
             android.widget.RadioButton button = new android.widget.RadioButton(activity);
             button.setId(View.generateViewId());
-            button.setText(labels[i]);
+            button.setText(Tr.t(labels[i]));
             button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             button.setTextColor(primary);
             button.setPadding(dp(8), dp(10), dp(8), dp(10));

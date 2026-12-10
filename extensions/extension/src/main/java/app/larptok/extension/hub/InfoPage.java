@@ -36,7 +36,7 @@ final class InfoPage extends HubPage {
                 "This app uses code from Morphe (github.com/MorpheApp). Larptok ist kein Projekt "
                         + "von Morphe und wird nicht von Morphe herausgegeben."));
         list.addView(ui.paragraph(
-                "Enthält die TikTok-Patches „Metra“ (icysymmetra/tiktok-patches-for-morphe, "
+                "Hook-Stellen der Tools folgen den TikTok-Patches „Metra“ (icysymmetra/tiktok-patches-for-morphe, "
                         + "mit Teilen aus Hushfeed), Lizenz: GNU GPLv3."));
 
         list.addView(ui.sectionHeader("Urheberrecht"));

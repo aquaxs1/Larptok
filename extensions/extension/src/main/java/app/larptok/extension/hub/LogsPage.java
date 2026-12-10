@@ -1,5 +1,6 @@
 package app.larptok.extension.hub;
 
+import app.larptok.extension.i18n.Tr;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.ClipData;
@@ -122,7 +123,7 @@ final class LogsPage extends HubPage {
         if (loading) return;
         loading = true;
         if (text.isEmpty()) {
-            status.setText(LOADING);
+            status.setText(Tr.t(LOADING));
             status.setVisibility(View.VISIBLE);
         }
         new Thread(new Runnable() {
@@ -134,7 +135,7 @@ final class LogsPage extends HubPage {
                     result = LogReader.read().text;
                 } catch (Throwable t) {
                     result = "";
-                    error = "Logs konnten nicht gelesen werden:\n" + t;
+                    error = Tr.t("Logs konnten nicht gelesen werden:\n") + t;
                 }
                 final String loaded = result;
                 final String failure = error;
@@ -155,7 +156,7 @@ final class LogsPage extends HubPage {
         text = loaded;
         log.setText(loaded);
         if (failure != null || loaded.isEmpty()) {
-            status.setText(failure != null ? failure : EMPTY);
+            status.setText(failure != null ? failure : Tr.t(EMPTY));
             status.setVisibility(View.VISIBLE);
         } else {
             status.setVisibility(View.GONE);
@@ -217,7 +218,7 @@ final class LogsPage extends HubPage {
             uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
             if (uri == null) throw new IllegalStateException("MediaStore returned no uri");
             write(uri);
-            toast("Gespeichert in Download/" + name);
+            toast(Tr.t("Gespeichert in Download/") + name);
         } catch (Throwable t) {
             if (uri != null) {
                 try {
@@ -255,6 +256,6 @@ final class LogsPage extends HubPage {
     }
 
     private void toast(String message) {
-        Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, Tr.t(message), Toast.LENGTH_SHORT).show();
     }
 }

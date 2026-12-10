@@ -39,11 +39,13 @@ public final class LarptokHub {
 
     /** Opens the Hub's start page. Never throws into TikTok's click handler. */
     public static void open(Context context) {
+        app.larptok.extension.i18n.Tr.capture(context);
         openPage(context, null, null);
     }
 
     /** Opens the Video Larp editor for one video, from the share sheet. */
     public static void openVideoLarp(Context context, Bundle extras) {
+        app.larptok.extension.i18n.Tr.capture(context);
         openPage(context, LarptokHubActivity.PAGE_VIDEO_LARP_EDIT, extras);
     }
 
@@ -74,6 +76,29 @@ public final class LarptokHub {
      * on release builds the row is added here rather than moved. Its cell (WhatsNewCellVM) is
      * created on demand like every other row, and is not gated.
      */
+    /**
+     * Called at the end of the hub row's state constructor: its icon fields hold TikTok's vector
+     * resource wrapper ("VectorResource(resId=...)"); they get Larptok's note instead.
+     */
+    public static void brandRow(Object state) {
+        try {
+            android.content.Context context = app.larptok.extension.LarptokApp.context();
+            if (state == null || context == null) return;
+            int note = context.getResources().getIdentifier("larptok_note", "drawable", context.getPackageName());
+            if (note == 0) return;
+            for (java.lang.reflect.Field field : state.getClass().getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+                field.setAccessible(true);
+                Object value = field.get(state);
+                if (value == null || !String.valueOf(value).startsWith("VectorResource(")) continue;
+                Object icon = value.getClass().getConstructor(int.class).newInstance(note);
+                field.set(state, icon);
+            }
+        } catch (Throwable t) {
+            app.larptok.extension.LarptokLog.e("Hub row icon", t);
+        }
+    }
+
     public static List<?> appendHubRow(List<?> rows) {
         if (rows == null) return null;
         try {

@@ -1,5 +1,6 @@
 package app.larptok.extension.hub;
 
+import app.larptok.extension.i18n.Tr;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
@@ -80,7 +81,7 @@ final class IconPage extends HubPage {
                 @Override
                 public void onClick(View view) {
                     IconSwitcher.select(activity, key);
-                    Toast.makeText(activity, "Icon geändert", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Tr.t("Icon geändert"), Toast.LENGTH_SHORT).show();
                     fill();
                 }
             });

@@ -1,5 +1,6 @@
 package app.larptok.extension.videolarp;
 
+import app.larptok.extension.i18n.Tr;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -90,7 +91,7 @@ public final class LarpShareAction {
         if (target == null) return null;
         if (!target.profile) return LABEL;
         String uid = Reflect.string(target.ref.get(), "uid");
-        return VerifiedAccounts.contains(uid) ? "Verified entfernen" : "Larp Verified";
+        return VerifiedAccounts.contains(uid) ? Tr.t("Verified entfernen") : "Larp Verified";
     }
 
     /** Read only for TikTok's "does this key get a framed icon" test. */
@@ -100,6 +101,9 @@ public final class LarpShareAction {
 
     /** After TikTok stored its icon: swap the glyph inside TikTok's frame for ours. */
     public static void bindIcon(Object action, ImageView image) {
+        if (image != null && image.getParent() instanceof android.view.View) {
+            app.larptok.extension.tools.SharePins.attach((android.view.View) image.getParent());
+        }
         Target target = target(action);
         if (target == null || image == null) return;
         try {
@@ -212,9 +216,9 @@ public final class LarpShareAction {
             app.larptok.extension.badge.FakeVerifiedBadge.refresh(uid);
             Context from = context != null ? context : LarptokApp.visibleActivity();
             if (from != null) {
-                Toast.makeText(from, (name != null ? name : "Account")
-                        + (now ? " ist jetzt Larp Verified" : " ist nicht mehr Larp Verified"),
-                        Toast.LENGTH_SHORT).show();
+                Tr.capture(from);
+                Toast.makeText(from, Tr.f(now ? "%s ist jetzt Larp Verified" : "%s ist nicht mehr Larp Verified",
+                        name != null ? name : "Account"), Toast.LENGTH_SHORT).show();
             }
         } catch (Throwable t) {
             LarptokLog.e("Could not change Larp Verified", t);

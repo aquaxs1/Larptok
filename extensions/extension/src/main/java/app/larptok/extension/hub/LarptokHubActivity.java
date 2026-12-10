@@ -34,6 +34,7 @@ public final class LarptokHubActivity extends Activity {
     public static final String PAGE_VIDEO_LARP_EDIT = "video_larp_edit";
     public static final String PAGE_AD_SKIPPER = "ad_skipper";
     public static final String PAGE_SEARCH_HISTORY = "search_history";
+    public static final String PAGE_SHARE_PINS = "share_pins";
     private HubPage page;
 
     @Override
@@ -91,6 +92,7 @@ public final class LarptokHubActivity extends Activity {
         if (PAGE_VIDEO_LARP_EDIT.equals(name)) return new VideoLarpEditPage(this, ui);
         if (PAGE_AD_SKIPPER.equals(name)) return new AdSkipperPage(this, ui);
         if (PAGE_SEARCH_HISTORY.equals(name)) return new SearchHistoryPage(this, ui);
+        if (PAGE_SHARE_PINS.equals(name)) return new SharePinsPage(this, ui);
         return new MainPage(this, ui);
     }
 
@@ -103,7 +105,7 @@ public final class LarptokHubActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
 
         Ui.Chevron back = new Ui.Chevron(this, ui.primary, ui.dp(2), true);
-        back.setContentDescription("Zurück");
+        back.setContentDescription(app.larptok.extension.i18n.Tr.t("Zurück"));
         back.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

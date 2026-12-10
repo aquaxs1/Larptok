@@ -1,5 +1,6 @@
 package app.larptok.extension.hub;
 
+import app.larptok.extension.i18n.Tr;
 import android.app.Activity;
 import android.content.Intent;
 import android.database.Cursor;
@@ -214,6 +215,6 @@ final class FontPage extends HubPage {
     }
 
     private void toast(String message) {
-        Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, Tr.t(message), Toast.LENGTH_SHORT).show();
     }
 }

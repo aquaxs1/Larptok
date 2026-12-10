@@ -1,5 +1,6 @@
 package app.larptok.extension.hub;
 
+import app.larptok.extension.i18n.Tr;
 import android.content.Intent;
 import android.text.InputType;
 import android.view.Gravity;
@@ -54,7 +55,7 @@ final class VideoLarpEditPage extends HubPage {
         }
 
         Larp saved = LarpStore.saved(aid);
-        TextView who = ui.text(author != null ? "Video von " + author : "Video " + aid, 15, ui.primary);
+        TextView who = ui.text(author != null ? Tr.t("Video von ") + author : Tr.t("Video ") + aid, 15, ui.primary);
         who.setPadding(ui.dp(16), ui.dp(16), ui.dp(16), ui.dp(4));
         list.addView(who);
         list.addView(ui.paragraph("Leer lassen, um TikToks echten Wert zu behalten. Eingaben wie 1.2M, "
@@ -63,7 +64,7 @@ final class VideoLarpEditPage extends HubPage {
         list.addView(ui.sectionHeader("Zahlen"));
         for (int i = 0; i < Larp.KINDS; i++) {
             String value = saved != null && saved.value[i] >= 0 ? Long.toString(saved.value[i]) : "";
-            String hint = real[i] >= 0 ? "echt: " + Counts.format(real[i]) : "echt: unbekannt";
+            String hint = real[i] >= 0 ? Tr.t("echt: ") + Counts.format(real[i]) : Tr.t("echt: unbekannt");
             EditText input = ui.input(value, hint, false);
             input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             input.setGravity(Gravity.END);
@@ -158,6 +159,6 @@ final class VideoLarpEditPage extends HubPage {
     }
 
     private void toast(String message) {
-        Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, Tr.t(message), Toast.LENGTH_SHORT).show();
     }
 }

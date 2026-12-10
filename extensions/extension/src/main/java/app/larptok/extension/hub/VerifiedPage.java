@@ -1,5 +1,6 @@
 package app.larptok.extension.hub;
 
+import app.larptok.extension.i18n.Tr;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
@@ -75,7 +76,7 @@ final class VerifiedPage extends HubPage {
                 @Override
                 public void onClick(View view) {
                     VerifiedAccounts.remove(account.uid);
-                    Toast.makeText(activity, shown + " ist nicht mehr Larp Verified", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Tr.f("%s ist nicht mehr Larp Verified", shown), Toast.LENGTH_SHORT).show();
                     fill();
                 }
             }));

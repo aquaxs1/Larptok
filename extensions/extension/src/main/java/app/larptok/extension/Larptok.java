@@ -63,6 +63,7 @@ public final class Larptok {
 
     private static void attach(Activity activity) {
         try {
+            app.larptok.extension.custom.IconSwitcher.reconcile(activity);
             Effects.attach(activity);
         } catch (Throwable t) {
             LarptokLog.e("Could not attach effects", t);

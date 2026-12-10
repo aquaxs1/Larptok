@@ -15,6 +15,8 @@ public final class IconSwitcher {
     /** Kept in step with the patch's icon list. */
     public static final String[] KEYS = {"original", "gold", "white", "mono", "neon", "ocean", "sunset", "larptok",
             "money", "craft", "royale", "winter", "summer", "autumn", "spring"};
+    /** Enabled in the manifest: the launcher shows it until another is picked. Kept in step with the patch. */
+    public static final String DEFAULT = "larptok";
     public static final String[] LABELS = {"Original", "Gold", "Weiß", "Mono", "Neon", "Ozean", "Sunset", "Larptok",
             "Money", "Minecraft", "Fortnite", "Winter", "Sommer", "Herbst", "Frühling"};
 
@@ -36,15 +38,45 @@ public final class IconSwitcher {
         }
     }
 
+    private static boolean reconciled;
+
+    /**
+     * After an update that changed the default icon: an icon picked before stays the only one, the
+     * new default (enabled by the manifest) is switched off next to it.
+     */
+    public static void reconcile(Context context) {
+        if (reconciled || context == null) return;
+        reconciled = true;
+        try {
+            PackageManager pm = context.getPackageManager();
+            boolean picked = false;
+            for (String key : KEYS) {
+                if (!key.equals(DEFAULT) && pm.getComponentEnabledSetting(alias(context, key))
+                        == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                    picked = true;
+                    break;
+                }
+            }
+            ComponentName fallback = alias(context, DEFAULT);
+            if (picked && pm.getComponentEnabledSetting(fallback) != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+                pm.setComponentEnabledSetting(fallback, PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        PackageManager.DONT_KILL_APP);
+                app.larptok.extension.LarptokLog.i("App icon: kept the picked icon, default switched off");
+            }
+        } catch (Throwable t) {
+            app.larptok.extension.LarptokLog.e("App icon: reconcile", t);
+        }
+    }
+
     /** The icon the launcher shows now. */
     public static String current(Context context) {
         PackageManager pm = context.getPackageManager();
-        for (int i = 1; i < KEYS.length; i++) {
-            if (pm.getComponentEnabledSetting(alias(context, KEYS[i])) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
-                return KEYS[i];
+        for (String key : KEYS) {
+            if (pm.getComponentEnabledSetting(alias(context, key)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                return key;
             }
         }
-        return KEYS[0];
+        return DEFAULT;
     }
 
     /** Enables [key]'s alias first, then disables every other, so there is always one icon. */
@@ -55,7 +87,7 @@ public final class IconSwitcher {
                     PackageManager.DONT_KILL_APP);
             for (String other : KEYS) {
                 if (other.equals(key)) continue;
-                int state = other.equals(KEYS[0]) ? PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                int state = other.equals(DEFAULT) ? PackageManager.COMPONENT_ENABLED_STATE_DISABLED
                         : PackageManager.COMPONENT_ENABLED_STATE_DEFAULT; // Off in the manifest.
                 pm.setComponentEnabledSetting(alias(context, other), state, PackageManager.DONT_KILL_APP);
             }
@@ -68,7 +100,8 @@ public final class IconSwitcher {
     /** What [key]'s icon looks like, for the Hub. */
     public static Drawable preview(Context context, String key) {
         try {
-            if (KEYS[0].equals(key)) return context.getPackageManager().getApplicationIcon(context.getPackageName());
+            // The application's own icon stays TikTok's; only the aliases carry Larptok's.
+            if ("original".equals(key)) return context.getPackageManager().getApplicationIcon(context.getPackageName());
             int id = context.getResources().getIdentifier("larptok_icon_" + key, "mipmap", context.getPackageName());
             return id == 0 ? null : context.getResources().getDrawable(id, context.getTheme());
         } catch (Throwable t) {

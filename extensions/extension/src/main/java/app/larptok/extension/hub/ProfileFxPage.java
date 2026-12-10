@@ -1,5 +1,6 @@
 package app.larptok.extension.hub;
 
+import app.larptok.extension.i18n.Tr;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -165,7 +166,7 @@ final class ProfileFxPage extends HubPage {
     }
 
     private void toast(String message) {
-        Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, Tr.t(message), Toast.LENGTH_SHORT).show();
     }
 
     /** A stand-in avatar with the chosen decoration and effect, animated. */
