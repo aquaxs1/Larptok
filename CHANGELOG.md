@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/aquaxs1/Larptok/compare/v1.0.0...v1.1.0) (2026-12-10)
+
+### ✨ New Features
+
+* Larptok website in site/ for Vercel ([0de1d6b](https://github.com/aquaxs1/Larptok/commit/0de1d6bb4502e7de5aa7107f838fa97bb484478c))
+
 ## [1.1.0-dev.1](https://github.com/aquaxs1/Larptok/compare/v1.0.0...v1.1.0-dev.1) (2026-12-10)
 
 ### ✨ New Features
