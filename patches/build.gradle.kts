@@ -10,15 +10,14 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template"
+group = "app.larptok"
 
 patches {
-    // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
+        name = "Larptok"
+        description = "Local-only TikTok larp patches. This app uses code from Morphe."
+        source = "na"
+        author = "Larptok"
         contact = "na"
         website = "na"
         license = "GPLv3"
