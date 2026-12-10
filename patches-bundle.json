@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-10T16:04:40",
-  "description": "## [1.1.0-dev.1](https://github.com/aquaxs1/Larptok/compare/v1.0.0...v1.1.0-dev.1) (2026-12-10)\n\n### ✨ New Features\n\n* Larptok website in site/ for Vercel ([0de1d6b](https://github.com/aquaxs1/Larptok/commit/0de1d6bb4502e7de5aa7107f838fa97bb484478c))",
-  "download_url": "https://github.com/aquaxs1/Larptok/releases/download/v1.1.0-dev.1/patches-1.1.0-dev.1.mpp",
+  "created_at": "2026-12-10T16:12:36",
+  "description": "## [1.1.0](https://github.com/aquaxs1/Larptok/compare/v1.0.0...v1.1.0) (2026-12-10)\n\n### ✨ New Features\n\n* Larptok website in site/ for Vercel ([0de1d6b](https://github.com/aquaxs1/Larptok/commit/0de1d6bb4502e7de5aa7107f838fa97bb484478c))",
+  "download_url": "https://github.com/aquaxs1/Larptok/releases/download/v1.1.0/patches-1.1.0.mpp",
   "signature_download_url": "",
-  "version": "1.1.0-dev.1"
+  "version": "1.1.0"
 }
