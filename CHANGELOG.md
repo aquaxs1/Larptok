@@ -1,3 +1,9 @@
+## [1.2.0-dev.1](https://github.com/aquaxs1/Larptok/compare/v1.1.0...v1.2.0-dev.1) (2026-12-11)
+
+### ✨ New Features
+
+* build the Larptok APK for every release in GitHub Actions ([08d83fd](https://github.com/aquaxs1/Larptok/commit/08d83fd08bf0453c6d3e111ccb43d09f527ded32))
+
 ## [1.1.0](https://github.com/aquaxs1/Larptok/compare/v1.0.0...v1.1.0) (2026-12-10)
 
 ### ✨ New Features
