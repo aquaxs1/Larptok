@@ -111,9 +111,26 @@ Other TikTok languages fall back to English. Translations live in [`i18n/strings
 
 ## Download
 
-Grab **`Larptok-1.0.apk`** from the [Releases](../../releases) page and install it. If the original
-TikTok is installed, uninstall it first (different signature). The release also contains the patch
-bundle **`patches-1.0.0.mpp`** for patching TikTok yourself.
+Grab **`Larptok-<version>.apk`** from the [latest release](../../releases/latest) and install it. If the
+original TikTok is installed, uninstall it first (different signature). The release also contains the
+patch bundle **`patches-<version>.mpp`** for patching TikTok yourself.
+
+### Automatic APK builds
+
+Every release made by `release.yml` also gets a ready APK: the *Build APK* job patches TikTok with the
+release's `.mpp` (Morphe desktop CLI) and attaches `Larptok-<version>.apk` and its `.sha256`.
+For an existing release, run the *Release* workflow by hand (Actions → Release → Run workflow) with
+`apk_tag`, e.g. `v1.1.0`.
+
+The job needs, once:
+
+| What | Where |
+|---|---|
+| The original TikTok 47.4.3 APK (`.apk`, `.apkm`, `.apks` or `.xapk`) | Asset of a **draft** release named `TikTok source` – never publish it. Or a direct link in the secret `TIKTOK_APK_URL` |
+| The signing key, so updates install over the previous build | Secret `LARPTOK_KEYSTORE` = base64 of the keystore (`base64 -w0 morphe.keystore`). Morphe's default is `morphe-data/morphe.keystore` next to the desktop jar |
+| Only if not Morphe's defaults (no store password, alias `Morphe`, key password `Morphe`) | Secrets `LARPTOK_KEYSTORE_PASSWORD`, `LARPTOK_KEYSTORE_ALIAS`, `LARPTOK_KEYSTORE_ENTRY_PASSWORD` |
+
+Without `LARPTOK_KEYSTORE` the APK is signed with a one-off key and does not install over an earlier build.
 
 ## Build it yourself
 
